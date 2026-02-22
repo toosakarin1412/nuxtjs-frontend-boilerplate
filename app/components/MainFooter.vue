@@ -1,3 +1,3 @@
 <template>
-    This is main footer
+  This is main footer
 </template>

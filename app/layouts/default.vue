@@ -1,7 +1,7 @@
 <template>
+  <div class="min-h-screen">
     <MainHeader />
-    <div class="min-h-screen">
-        <slot />
-    </div>
+    <slot />
     <MainFooter />
+  </div>
 </template>

@@ -1,61 +1,57 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
 
-const route = useRoute()
-const toast = useToast()
-const { isNotificationsSlideoverOpen } = useDashboard()
-
 const open = ref(false)
 
 const links = [[{
-    label: 'Home',
-    icon: 'i-lucide-house',
-    to: '/dashboard',
-    exact: true,
-    onSelect: () => {
-        open.value = false
-    }
+  label: 'Home',
+  icon: 'i-lucide-house',
+  to: '/dashboard',
+  exact: true,
+  onSelect: () => {
+    open.value = false
+  }
 }, {
-    label: 'Settings',
+  label: 'Settings',
+  to: '/dashboard/settings',
+  icon: 'i-lucide-settings',
+  defaultOpen: true,
+  type: 'trigger',
+  children: [{
+    label: 'General',
     to: '/dashboard/settings',
-    icon: 'i-lucide-settings',
-    defaultOpen: true,
-    type: 'trigger',
-    children: [{
-        label: 'General',
-        to: '/dashboard/settings',
-        exact: true,
-        icon: "i-lucide-tv-minimal",
-        onSelect: () => {
-            open.value = false
-        }
-    }, {
-        label: 'Users',
-        to: '/dashboard/settings/users',
-        icon: "i-lucide-users-round",
-        onSelect: () => {
-            open.value = false
-        },
-    }, {
-        label: 'Roles',
-        to: '/dashboard/settings/roles',
-        icon: "i-lucide-user-lock",
-        onSelect: () => {
-            open.value = false
-        },
-    }, {
-        label: 'Permission',
-        to: '/dashboard/settings/permission',
-        icon: "i-lucide-key-round",
-        onSelect: () => {
-            open.value = false
-        },
-    }]
+    exact: true,
+    icon: 'i-lucide-tv-minimal',
+    onSelect: () => {
+      open.value = false
+    }
+  }, {
+    label: 'Users',
+    to: '/dashboard/settings/users',
+    icon: 'i-lucide-users-round',
+    onSelect: () => {
+      open.value = false
+    }
+  }, {
+    label: 'Roles',
+    to: '/dashboard/settings/roles',
+    icon: 'i-lucide-user-lock',
+    onSelect: () => {
+      open.value = false
+    }
+  }, {
+    label: 'Permission',
+    to: '/dashboard/settings/permission',
+    icon: 'i-lucide-key-round',
+    onSelect: () => {
+      open.value = false
+    }
+  }]
 }], [{
-    label: 'Help Center',
-    icon: 'i-lucide-info',
-    to: 'https://github.com/nuxt-ui-templates/dashboard',
-    target: '_blank'
+  label: 'Help Center',
+  icon: 'i-lucide-info',
+  to: 'https://github.com/nuxt-ui-templates/dashboard',
+  target: '_blank'
 }]] satisfies NavigationMenuItem[][]
 
 // onMounted(async () => {
@@ -85,33 +81,50 @@ const links = [[{
 </script>
 
 <template>
-    <UDashboardGroup unit="rem">
-        <UDashboardSidebar id="default" v-model:open="open" collapsible resizable class="bg-elevated/25"
-            :ui="{ footer: 'lg:border-t lg:border-default' }">
-            <template #header="{ collapsed }">
-                <!-- <TeamsMenu :collapsed="collapsed" /> -->
-                <AppLogo v-if="!collapsed" />
-                <AppLogoMinimize v-else />
-            </template>
+  <UDashboardGroup unit="rem">
+    <UDashboardSidebar
+      id="default"
+      v-model:open="open"
+      collapsible
+      resizable
+      class="bg-elevated/25"
+      :ui="{ footer: 'lg:border-t lg:border-default' }"
+    >
+      <template #header="{ collapsed }">
+        <!-- <TeamsMenu :collapsed="collapsed" /> -->
+        <AppLogo v-if="!collapsed" />
+        <AppLogoMinimize v-else />
+      </template>
 
-            <template #default="{ collapsed }">
-                <!-- <UDashboardSearchButton :collapsed="collapsed" class="bg-transparent ring-default" /> -->
+      <template #default="{ collapsed }">
+        <!-- <UDashboardSearchButton :collapsed="collapsed" class="bg-transparent ring-default" /> -->
 
-                <UNavigationMenu :collapsed="collapsed" :items="links[0]" orientation="vertical" tooltip popover />
+        <UNavigationMenu
+          :collapsed="collapsed"
+          :items="links[0]"
+          orientation="vertical"
+          tooltip
+          popover
+        />
 
-                <UNavigationMenu :collapsed="collapsed" :items="links[1]" orientation="vertical" tooltip
-                    class="mt-auto" />
-            </template>
+        <UNavigationMenu
+          :collapsed="collapsed"
+          :items="links[1]"
+          orientation="vertical"
+          tooltip
+          class="mt-auto"
+        />
+      </template>
 
-            <template #footer="{ collapsed }">
-                <UserMenu :collapsed="collapsed" />
-            </template>
-        </UDashboardSidebar>
+      <template #footer="{ collapsed }">
+        <UserMenu :collapsed="collapsed" />
+      </template>
+    </UDashboardSidebar>
 
-        <!-- <UDashboardSearch :groups="groups" /> -->
+    <!-- <UDashboardSearch :groups="groups" /> -->
 
-        <slot />
+    <slot />
 
-        <NotivicationSlideover />
-    </UDashboardGroup>
+    <NotivicationSlideover />
+  </UDashboardGroup>
 </template>

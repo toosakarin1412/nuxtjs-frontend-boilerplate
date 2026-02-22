@@ -1,3 +1,3 @@
 <template>
-    This is main header
+  This is main header
 </template>

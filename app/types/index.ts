@@ -2,19 +2,19 @@ export type UserStatus = 'subscribed' | 'unsubscribed' | 'bounced'
 export type UserRoles = 'superadmin'
 
 export interface Notification {
-    id: number
-    unread?: boolean
-    sender: User
-    body: string
-    date: string
+  id: number
+  unread?: boolean
+  sender: User
+  body: string
+  date: string
 }
 
 export interface User {
-    user_id?: number,
-    user_uuid?: string,
-    name: string,
-    email: string,
-    role: UserRoles,
-    phone?: string,
-    avatar?: { src?: string; alt?: string }
+  user_id?: number
+  user_uuid?: string
+  name: string
+  email: string
+  role: UserRoles
+  phone?: string
+  avatar?: { src?: string, alt?: string }
 }

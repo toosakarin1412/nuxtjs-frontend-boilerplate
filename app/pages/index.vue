@@ -1,3 +1,3 @@
 <template>
-  This is main page
+  <p>This is main page</p>
 </template>
