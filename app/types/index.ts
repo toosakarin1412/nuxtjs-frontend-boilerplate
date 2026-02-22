@@ -18,3 +18,9 @@ export interface User {
   phone?: string
   avatar?: { src?: string, alt?: string }
 }
+
+export interface Permission {
+  id: number
+  name: string
+  description: string
+}
