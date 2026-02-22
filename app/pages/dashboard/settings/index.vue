@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 const { pageTitle } = useDashboard()
-pageTitle.value = 'General Settings'
+pageTitle.value = 'Settings'
 
 const cards = ref([
     {
@@ -40,7 +40,7 @@ const cards = ref([
     {
         title: 'Roles',
         description: 'Define roles and group permissions to streamline access management.',
-        icon: 'i-lucide-user-key',
+        icon: 'i-lucide-user-lock',
         to: '/dashboard/settings/roles'
     },
     {

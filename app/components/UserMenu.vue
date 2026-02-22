@@ -5,6 +5,8 @@ defineProps<{
     collapsed?: boolean
 }>()
 
+const auth = useAuth()
+
 const user = ref({
     name: 'Username',
     avatar: {
@@ -22,7 +24,8 @@ const items = computed<DropdownMenuItem[][]>(() => ([[{
     icon: 'i-lucide-user'
 }, {
     label: 'Logout',
-    icon: 'i-lucide-log-out'
+    icon: 'i-lucide-log-out',
+    onSelect: () => auth.setLoggedOut()
 }]]))
 </script>
 

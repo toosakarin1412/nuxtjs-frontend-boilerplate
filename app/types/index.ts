@@ -1,6 +1,5 @@
-import type { AvatarProps } from '@nuxt/ui'
-
 export type UserStatus = 'subscribed' | 'unsubscribed' | 'bounced'
+export type UserRoles = 'superadmin'
 
 export interface Notification {
     id: number
@@ -11,10 +10,11 @@ export interface Notification {
 }
 
 export interface User {
-    id: number
-    name: string
-    email: string
-    avatar?: AvatarProps
-    status: UserStatus
-    location: string
+    user_id?: number,
+    user_uuid?: string,
+    name: string,
+    email: string,
+    role: UserRoles,
+    phone?: string,
+    avatar?: { src?: string; alt?: string }
 }

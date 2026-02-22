@@ -39,7 +39,7 @@ const links = [[{
     }, {
         label: 'Roles',
         to: '/dashboard/settings/roles',
-        icon: "i-lucide-user-key",
+        icon: "i-lucide-user-lock",
         onSelect: () => {
             open.value = false
         },
