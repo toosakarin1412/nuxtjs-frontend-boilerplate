@@ -64,9 +64,9 @@ const pageCount = ref(10)
 const pageCountOptions = [10, 20, 50, 100]
 
 const columns = [
-  { key: 'id', label: 'ID', accessorKey: 'id' },
-  { key: 'name', label: 'Name', accessorKey: 'name' },
-  { key: 'description', label: 'Description', accessorKey: 'description' }
+  { id: 'id', header: 'ID', accessorKey: 'id' },
+  { id: 'name', header: 'Name', accessorKey: 'name' },
+  { id: 'description', header: 'Description', accessorKey: 'description' }
 ]
 
 const permissions = ref<Permission[]>([])

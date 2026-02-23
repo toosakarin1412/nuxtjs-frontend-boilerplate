@@ -3,7 +3,9 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 const open = ref(false)
 
-const links = [[{
+const { hasPermission } = useAuth()
+
+const links = computed<NavigationMenuItem[][]>(() => [[{
   label: 'Home',
   icon: 'i-lucide-house',
   to: '/dashboard',
@@ -25,34 +27,37 @@ const links = [[{
     onSelect: () => {
       open.value = false
     }
-  }, {
+  },
+  ...(hasPermission('users.read') ? [{
     label: 'Users',
     to: '/dashboard/settings/users',
     icon: 'i-lucide-users-round',
     onSelect: () => {
       open.value = false
     }
-  }, {
+  }] : []),
+  ...(hasPermission('roles.read') ? [{
     label: 'Roles',
     to: '/dashboard/settings/roles',
     icon: 'i-lucide-user-lock',
     onSelect: () => {
       open.value = false
     }
-  }, {
+  }] : []),
+  ...(hasPermission('permissions.read') ? [{
     label: 'Permission',
     to: '/dashboard/settings/permission',
     icon: 'i-lucide-key-round',
     onSelect: () => {
       open.value = false
     }
-  }]
+  }] : [])]
 }], [{
   label: 'Help Center',
   icon: 'i-lucide-info',
   to: 'https://github.com/nuxt-ui-templates/dashboard',
   target: '_blank'
-}]] satisfies NavigationMenuItem[][]
+}]])
 
 // onMounted(async () => {
 //     const cookie = useCookie('cookie-consent')
@@ -82,14 +87,8 @@ const links = [[{
 
 <template>
   <UDashboardGroup unit="rem">
-    <UDashboardSidebar
-      id="default"
-      v-model:open="open"
-      collapsible
-      resizable
-      class="bg-elevated/25"
-      :ui="{ footer: 'lg:border-t lg:border-default' }"
-    >
+    <UDashboardSidebar id="default" v-model:open="open" collapsible resizable class="bg-elevated/25"
+      :ui="{ footer: 'lg:border-t lg:border-default' }">
       <template #header="{ collapsed }">
         <!-- <TeamsMenu :collapsed="collapsed" /> -->
         <AppLogo v-if="!collapsed" />
@@ -99,21 +98,9 @@ const links = [[{
       <template #default="{ collapsed }">
         <!-- <UDashboardSearchButton :collapsed="collapsed" class="bg-transparent ring-default" /> -->
 
-        <UNavigationMenu
-          :collapsed="collapsed"
-          :items="links[0]"
-          orientation="vertical"
-          tooltip
-          popover
-        />
+        <UNavigationMenu :collapsed="collapsed" :items="links[0]" orientation="vertical" tooltip popover />
 
-        <UNavigationMenu
-          :collapsed="collapsed"
-          :items="links[1]"
-          orientation="vertical"
-          tooltip
-          class="mt-auto"
-        />
+        <UNavigationMenu :collapsed="collapsed" :items="links[1]" orientation="vertical" tooltip class="mt-auto" />
       </template>
 
       <template #footer="{ collapsed }">

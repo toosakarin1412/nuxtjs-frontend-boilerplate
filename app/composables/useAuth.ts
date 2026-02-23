@@ -52,53 +52,49 @@ export const useAuth = () => {
     router.push('/login')
   }
 
-  const isTokenExpired = () => {
-    if (!token.value) return true
+  // Provide a single cached payload decoded from the token.
+  // This avoids decoding the JWT multiple times, significantly improving performance.
+  const tokenPayload = computed(() => {
+    if (!token.value) return null
     try {
-      // Decode the JWT and check the expiration
-      const payload = JSON.parse(atob(token.value.split('.')[1] || ''))
-      return payload.exp < Date.now() / 1000
+      // Decode the JWT Payload
+      return JSON.parse(atob(token.value.split('.')[1] || ''))
     } catch (error) {
-      console.log('Error to decode token', error)
-      return true
+      console.error('Error to decode token', error)
+      return null
     }
+  })
+
+  // Cache permissions in a Set for O(1) fast lookup.
+  // Kept internal in the closure, so it cannot be tampered with globally via the app state or Vue DevTools.
+  const userPermissions = computed(() => {
+    const payload = tokenPayload.value
+    if (payload && Array.isArray(payload.permissions)) {
+      return new Set<string>(payload.permissions)
+    }
+    return new Set<string>()
+  })
+
+  const isTokenExpired = () => {
+    if (!tokenPayload.value) return true
+    return tokenPayload.value.exp < Date.now() / 1000
   }
 
   const getUserID = (): string | null => {
-    if (!token.value) return null
-    try {
-      // Decode the JWT and extract the role from sub
-      const payload = JSON.parse(atob(token.value.split('.')[1] || ''))
-      return payload.user_id || null
-    } catch (error) {
-      console.log('Error to decode token', error)
-
-      return null
-    }
+    return tokenPayload.value?.user_id || null
   }
 
   const getUserRole = (): string | null => {
-    if (!token.value) return null
-    try {
-      // Decode the JWT and extract the role from sub
-      const payload = JSON.parse(atob(token.value.split('.')[1] || ''))
-      return payload.sub?.role || null
-    } catch (error) {
-      console.log('Error to decode token', error)
-      return null
-    }
+    return tokenPayload.value?.role || null
   }
 
   const getUserName = (): string | null => {
-    if (!token.value) return null
-    try {
-      // Decode the JWT and extract the role from sub
-      const payload = JSON.parse(atob(token.value.split('.')[1] || ''))
-      return payload.sub?.name || null
-    } catch (error) {
-      console.log('Error to decode token', error)
-      return null
-    }
+    // TODO: Should be username
+    return tokenPayload.value?.email || null
+  }
+
+  const hasPermission = (permission: string): boolean => {
+    return userPermissions.value.has(permission)
   }
 
   return {
@@ -108,6 +104,7 @@ export const useAuth = () => {
     setLoggedOut,
     getUserRole,
     getUserName,
-    getUserID
+    getUserID,
+    hasPermission
   }
 }
