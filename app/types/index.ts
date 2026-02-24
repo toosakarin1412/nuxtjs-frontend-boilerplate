@@ -30,6 +30,7 @@ export interface Role {
   name: string
   description: string
   permissions?: Permission[]
+  totalUsers?: number
 }
 
 export interface CreateUserDto {

@@ -41,6 +41,12 @@
                 </p>
             </template>
 
+            <template #totalUsers-cell="{ row }">
+                <p class="font-medium text-highlighted text-sm">
+                    {{ row.original.totalUsers || 0 }}
+                </p>
+            </template>
+
             <template #actions-cell="{ row }">
                 <div class="flex items-center justify-end gap-2">
                     <UButton icon="i-lucide-key-round" size="sm" color="primary" variant="ghost" title="See Permission"
@@ -117,6 +123,7 @@ const roleToDelete = ref<Role | null>(null)
 const columns = [
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'description', header: 'Description', accessorKey: 'description' },
+    { id: 'totalUsers', header: 'Total Users', accessorKey: 'totalUsers' },
     { id: 'actions', header: 'Actions', meta: { class: { th: 'text-right' } } }
 ]
 

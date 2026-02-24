@@ -25,7 +25,7 @@
                     </div>
                     <div>
                         <p class="text-sm font-medium text-muted">Total Users</p>
-                        <h3 class="text-2xl font-bold text-highlighted mt-1">TBA</h3>
+                        <h3 class="text-2xl font-bold text-highlighted mt-1">{{ roleData?.totalUsers || 0 }}</h3>
                     </div>
                 </div>
             </UCard>
