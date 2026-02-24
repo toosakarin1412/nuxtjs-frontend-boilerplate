@@ -8,11 +8,11 @@
         <UFormField label="Email">
           <UInput v-model="state.email" type="email" placeholder="email@example.com" class="w-full" />
         </UFormField>
-        <UFormField label="Location">
-          <UInput v-model="state.location" placeholder="City, Country" class="w-full" />
+        <UFormField label="Password">
+          <UInput v-model="state.password" type="password" placeholder="Password" class="w-full" />
         </UFormField>
-        <UFormField label="Status">
-          <USelect v-model="state.status" :items="statusOptions" class="w-full" />
+        <UFormField label="Role">
+          <USelect v-model="state.role" :items="roleOptions" :loading="loadingRoles" class="w-full" />
         </UFormField>
       </div>
     </template>
@@ -26,36 +26,50 @@
 </template>
 
 <script setup lang="ts">
-import type { UserStatus } from '@/types'
+import { useRoleApi } from '~/composables/api/useRoleApi'
 
 defineOptions({ inheritAttrs: false })
 
 const isOpen = defineModel<boolean>('open')
 
 const emit = defineEmits<{
-  add: [user: { name: string, email: string, location: string, status: UserStatus }]
+  add: [user: { name: string, email: string, password: string, role?: string }]
 }>()
 
-const statusOptions = [
-  { label: 'Subscribed', value: 'subscribed' },
-  { label: 'Unsubscribed', value: 'unsubscribed' },
-  { label: 'Bounced', value: 'bounced' }
-]
+const { fetchRoles } = useRoleApi()
+
+const roleOptions = ref<{ label: string, value: string }[]>([])
+const loadingRoles = ref(false)
+
+onMounted(async () => {
+  try {
+    loadingRoles.value = true
+    const response = await fetchRoles()
+    roleOptions.value = (response.data || []).map(r => ({ label: r.name, value: r.name }))
+    if (roleOptions.value.length > 0) {
+      state.value.role = roleOptions.value[0]?.value
+    }
+  } catch (error) {
+    console.error('Failed to fetch roles', error)
+  } finally {
+    loadingRoles.value = false
+  }
+})
 
 const state = ref({
   name: '',
   email: '',
-  location: '',
-  status: 'subscribed' as UserStatus
+  password: '',
+  role: undefined as string | undefined
 })
 
 function onSubmit() {
-  emit('add', { ...state.value })
+  emit('add', { ...state.value } as any)
   state.value = {
     name: '',
     email: '',
-    location: '',
-    status: 'subscribed' as UserStatus
+    password: '',
+    role: roleOptions.value[0]?.value
   }
   isOpen.value = false
 }

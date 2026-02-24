@@ -23,7 +23,8 @@ export default defineNuxtRouteMiddleware((to, from) => {
                     color: 'error',
                     icon: 'i-lucide-shield-alert'
                 })
-                return navigateTo('/') // or return abortNavigation() or navigateTo('/403')
+                // return navigateTo('/') // or return abortNavigation() or navigateTo('/403')
+                return abortNavigation()
             }
         } else {
             // If it's a single permission string

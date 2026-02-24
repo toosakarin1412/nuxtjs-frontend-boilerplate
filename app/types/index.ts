@@ -14,7 +14,7 @@ export interface User {
   user_uuid?: string
   name: string
   email: string
-  role: UserRoles
+  role: UserRoles | Partial<Role>
   phone?: string
   avatar?: { src?: string, alt?: string }
 }
@@ -31,3 +31,15 @@ export interface Role {
   description: string
   permissions?: Permission[]
 }
+
+export interface CreateUserDto {
+  name: string
+  email: string
+  password?: string
+  role: string | number
+  phone?: string
+  avatar?: string
+}
+
+export type UpdateUserDto = Partial<CreateUserDto>
+

@@ -91,6 +91,11 @@
 import type { Role } from '@/types'
 import { useRoleApi } from '~/composables/api/useRoleApi'
 
+definePageMeta({
+    middleware: 'permission',
+    permission: ['roles.read']
+})
+
 const { pageTitle } = useDashboard()
 pageTitle.value = 'Roles List'
 
