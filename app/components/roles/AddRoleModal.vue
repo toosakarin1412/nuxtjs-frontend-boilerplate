@@ -22,6 +22,8 @@
 <script setup lang="ts">
 import { useRoleApi, type CreateRoleDto } from '~/composables/api/useRoleApi'
 
+defineOptions({ inheritAttrs: false })
+
 const isOpen = defineModel<boolean>('open')
 const emit = defineEmits<{ success: [] }>()
 

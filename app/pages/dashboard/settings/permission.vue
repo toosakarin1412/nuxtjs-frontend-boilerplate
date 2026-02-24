@@ -52,6 +52,11 @@
 import type { Permission } from '@/types'
 import { usePermissionApi } from '~/composables/api/usePermissionApi'
 
+definePageMeta({
+  middleware: 'permission',
+  permission: ['permissions.read']
+})
+
 const { pageTitle } = useDashboard()
 pageTitle.value = 'Permissions List'
 

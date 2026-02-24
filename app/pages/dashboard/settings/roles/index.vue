@@ -10,7 +10,11 @@
                     Manage system roles and their permissions.
                 </p>
             </div>
-            <UButton icon="i-lucide-plus" label="Add Role" color="primary" @click="isAddModalOpen = true" />
+            <div class="flex items-center gap-2">
+                <UButton icon="i-lucide-refresh-cw" color="neutral" variant="outline" :loading="loading"
+                    @click="fetchInitialData" title="Refresh roles" />
+                <UButton icon="i-lucide-plus" label="Add Role" color="primary" @click="isAddModalOpen = true" />
+            </div>
         </div>
 
         <!-- Filters -->
@@ -41,7 +45,8 @@
                 <div class="flex items-center justify-end gap-2">
                     <UButton icon="i-lucide-key-round" size="sm" color="primary" variant="ghost" title="See Permission"
                         @click="viewPermissions(row.original)" />
-                    <UButton icon="i-lucide-trash" size="sm" color="error" variant="ghost" title="Delete Role" />
+                    <UButton icon="i-lucide-trash" size="sm" color="error" variant="ghost" title="Delete Role"
+                        @click="confirmDelete(row.original)" />
                 </div>
             </template>
         </UTable>
@@ -57,6 +62,28 @@
 
         <!-- Modals -->
         <RolesAddRoleModal v-model:open="isAddModalOpen" @success="fetchInitialData" />
+
+        <!-- Delete Confirmation Modal -->
+        <UModal v-model:open="isDeleteModalOpen">
+            <template #content>
+                <div class="p-6 text-center space-y-4">
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-error/10">
+                        <UIcon name="i-lucide-alert-triangle" class="h-6 w-6 text-error" />
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-highlighted">Delete Role</h3>
+                        <p class="text-sm text-muted mt-2">
+                            Are you sure you want to delete the role <span class="font-semibold text-highlighted">{{
+                                roleToDelete?.name }}</span>? This action cannot be undone.
+                        </p>
+                    </div>
+                    <div class="flex justify-center gap-3 mt-6">
+                        <UButton label="Cancel" color="neutral" variant="ghost" @click="isDeleteModalOpen = false" />
+                        <UButton label="Delete" color="error" :loading="isDeleting" @click="executeDelete" />
+                    </div>
+                </div>
+            </template>
+        </UModal>
     </div>
 </template>
 
@@ -67,7 +94,8 @@ import { useRoleApi } from '~/composables/api/useRoleApi'
 const { pageTitle } = useDashboard()
 pageTitle.value = 'Roles List'
 
-const { fetchRoles } = useRoleApi()
+const { fetchRoles, deleteRole } = useRoleApi()
+const toast = useToast()
 
 const search = ref('')
 const loading = ref(true)
@@ -77,8 +105,11 @@ const pageCountOptions = [10, 20, 50, 100]
 
 const isAddModalOpen = ref(false)
 
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+const roleToDelete = ref<Role | null>(null)
+
 const columns = [
-    { id: 'id', header: 'ID', accessorKey: 'id' },
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'description', header: 'Description', accessorKey: 'description' },
     { id: 'actions', header: 'Actions', meta: { class: { th: 'text-right' } } }
@@ -124,5 +155,48 @@ watch([search, pageCount], () => {
 
 const viewPermissions = (role: Role) => {
     navigateTo(`/dashboard/settings/roles/${role.id}`)
+}
+
+const confirmDelete = (role: Role) => {
+    roleToDelete.value = role
+    isDeleteModalOpen.value = true
+}
+
+const executeDelete = async () => {
+    if (!roleToDelete.value) return
+
+    try {
+        isDeleting.value = true
+        const response = await deleteRole(roleToDelete.value.id)
+
+        if (response.error) {
+            toast.add({
+                title: 'Error',
+                description: response.message || 'Failed to delete role',
+                color: 'error'
+            })
+            return
+        }
+
+        toast.add({
+            title: 'Success',
+            description: 'Role deleted successfully',
+            color: 'success'
+        })
+
+        isDeleteModalOpen.value = false
+        roleToDelete.value = null
+
+        // Refresh the list
+        await fetchInitialData()
+    } catch (error) {
+        toast.add({
+            title: 'Error',
+            description: 'Failed to delete role',
+            color: 'error'
+        })
+    } finally {
+        isDeleting.value = false
+    }
 }
 </script>

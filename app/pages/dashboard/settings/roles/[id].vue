@@ -7,10 +7,10 @@
                     to="/dashboard/settings/roles" title="Back to Roles" />
                 <div>
                     <h2 class="text-xl font-semibold text-highlighted">
-                        Role: {{ roleData?.name || 'Loading...' }}
+                        {{ roleData?.name || 'Loading...' }}
                     </h2>
                     <p class="text-muted text-sm mt-0.5">
-                        {{ roleData?.description || 'Loading role details.' }}
+                        {{ roleData?.description || 'Loading role details...' }}
                     </p>
                 </div>
             </div>
@@ -63,7 +63,7 @@
         <!-- Filters -->
         <div v-if="!loading" class="flex flex-col sm:flex-row gap-3 mt-4">
             <UInput v-model="search" icon="i-lucide-search" placeholder="Search permissions..." class="flex-1" />
-            <UButton icon="i-lucide-plus" label="Add Permission" color="primary" />
+            <UButton icon="i-lucide-plus" label="Add Permission" color="primary" @click="openAddPermissionModal" />
         </div>
 
 
@@ -108,7 +108,7 @@
                             <template #actions-cell="{ row }">
                                 <div class="flex items-center justify-end">
                                     <UButton icon="i-lucide-trash" size="sm" color="error" variant="ghost"
-                                        title="Delete Permission" />
+                                        title="Delete Permission" @click="openDeleteModal(row.original)" />
                                 </div>
                             </template>
                         </UTable>
@@ -119,6 +119,34 @@
         <div v-else class="text-center py-8 text-muted border border-default rounded-xl">
             No permissions found.
         </div>
+
+        <!-- Add Permission Modal -->
+        <RolesAddPermissionModal v-model:open="isAddPermissionModalOpen" :role="roleData" @success="fetchInitialData" />
+
+        <!-- Delete Confirmation Modal -->
+        <UModal v-model:open="isDeleteModalOpen">
+            <template #content>
+                <div class="p-6 text-center space-y-4">
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-error/10">
+                        <UIcon name="i-lucide-alert-triangle" class="h-6 w-6 text-error" />
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-highlighted">Remove Permission</h3>
+                        <p class="text-sm text-muted mt-2">
+                            Are you sure you want to remove the permission <span
+                                class="font-semibold text-highlighted">{{ permissionToDelete?.name }}</span> from this
+                            role? This action cannot be undone.
+                        </p>
+                    </div>
+                    <div class="flex justify-center gap-3 mt-6">
+                        <UButton label="Cancel" color="neutral" variant="ghost" @click="closeDeleteModal" />
+                        <UButton label="Remove" color="error"
+                            :loading="isRemovingPermission[permissionToDelete?.id || 0]"
+                            @click="confirmDeletePermission" />
+                    </div>
+                </div>
+            </template>
+        </UModal>
     </div>
 </template>
 
@@ -147,6 +175,8 @@ const permissions = ref<Permission[]>([])
 
 const search = ref('')
 const loading = ref(true)
+
+const isAddPermissionModalOpen = ref(false)
 
 const columns = [
     { id: 'name', header: 'Name', accessorKey: 'name' },
@@ -212,4 +242,64 @@ const accordionItems = computed(() => {
         content: category // needed to trigger the #content slot
     }))
 })
+
+const openAddPermissionModal = () => {
+    isAddPermissionModalOpen.value = true
+}
+
+const { removePermissionsFromRole } = useRoleApi()
+const isRemovingPermission = ref<Record<number, boolean>>({})
+const toast = useToast()
+
+const isDeleteModalOpen = ref(false)
+const permissionToDelete = ref<Permission | null>(null)
+
+const openDeleteModal = (permission: Permission) => {
+    permissionToDelete.value = permission
+    isDeleteModalOpen.value = true
+}
+
+const closeDeleteModal = () => {
+    isDeleteModalOpen.value = false
+    permissionToDelete.value = null
+}
+
+const confirmDeletePermission = async () => {
+    if (!roleData.value || !permissionToDelete.value) return
+
+    const permissionId = permissionToDelete.value.id
+
+    try {
+        isRemovingPermission.value[permissionId] = true
+
+        const response = await removePermissionsFromRole(roleData.value.id, [permissionId])
+
+        if (response.error) {
+            toast.add({
+                title: 'Error',
+                description: response.message || 'Failed to remove permission',
+                color: 'error'
+            })
+            return
+        }
+
+        toast.add({
+            title: 'Success',
+            description: 'Permission removed successfully',
+            color: 'success'
+        })
+
+        closeDeleteModal()
+        await fetchInitialData()
+    } catch (error) {
+        console.error('Error removing permission', error)
+        toast.add({
+            title: 'Error',
+            description: 'Failed to remove permission from role',
+            color: 'error'
+        })
+    } finally {
+        isRemovingPermission.value[permissionId] = false
+    }
+}
 </script>

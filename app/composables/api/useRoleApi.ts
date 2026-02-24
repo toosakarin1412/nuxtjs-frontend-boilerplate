@@ -8,6 +8,7 @@ export interface CreateRoleDto {
 export interface UpdateRoleDto {
     name?: string
     description?: string
+    permissions?: number[]
 }
 
 export const useRoleApi = () => {
@@ -27,9 +28,36 @@ export const useRoleApi = () => {
         return await api.post<Role>('/rbac/roles', data)
     }
 
+    const deleteRole = async (id: number | string) => {
+        const api = useApi()
+        return await api.del(`/rbac/roles/${id}`)
+    }
+
+    const updateRole = async (id: number | string, data: UpdateRoleDto) => {
+        const api = useApi()
+        return await api.put<Role>(`/rbac/roles/${id}`, data)
+    }
+
+    const addPermissionsToRole = async (id: number | string, permissionIds: number[]) => {
+        const api = useApi()
+        return await api.post<Role>(`/rbac/roles/${id}/permissions/bulk`, { permissionIds })
+    }
+
+    const removePermissionsFromRole = async (id: number | string, permissionIds: number[]) => {
+        const api = useApi()
+        return await api.fetchData<Role>(`/rbac/roles/${id}/permissions/bulk`, {
+            method: 'DELETE',
+            body: JSON.stringify({ permissionIds })
+        })
+    }
+
     return {
         fetchRoles,
         fetchRole,
-        createRole
+        createRole,
+        updateRole,
+        deleteRole,
+        addPermissionsToRole,
+        removePermissionsFromRole
     }
 }

@@ -46,14 +46,36 @@ export const useApi = () => {
       }
     } catch (err: any) {
       console.error('Fetch error:', err)
+      const errStatus = err.response?.status || err.statusCode || 500
+
       // Construct the standard ApiError returned by the backend's AllExceptionsFilter
       const apiError: ApiError = err.data || {
-        statusCode: err.response?.status || 500,
+        statusCode: errStatus,
         message: err.message || 'Internal Server Error',
         error: 'Unknown Error',
         timestamp: new Date().toISOString(),
         path: endpoint
       }
+
+      // 401 Unauthorized Interceptor
+      // If we get a 401, check if the token is actually invalid by pinging /auth/verify
+      if (errStatus === 401 && endpoint !== '/auth/login' && endpoint !== '/auth/verify') {
+        try {
+          // Attempt to verify token validity, but with a different fetch instance
+          // so we don't cause an infinite loop triggering this exact composable again
+          await $fetch(`${config.public.apiBaseUrl}/auth/verify`, {
+            headers: token.value ? { Authorization: `Bearer ${token.value}` } : {}
+          })
+          // If the verify succeeds but the original request failed, it might be a role/permission issue
+          // which is correctly handled as an error below.
+        } catch (verifyErr: any) {
+          // If verify fails (likely another 401), the token is entirely invalid or expired.
+          console.warn('Token verification failed after 401 error. Logging out.')
+          const auth = useAuth()
+          auth.setLoggedOut()
+        }
+      }
+
       return {
         data: null,
         error: apiError,

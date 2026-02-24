@@ -1,53 +1,25 @@
 <template>
-  <UModal
-    v-model:open="isOpen"
-    title="Add New User"
-  >
+  <UModal v-model:open="isOpen" title="Add New User">
     <template #body>
       <div class="space-y-4">
         <UFormField label="Name">
-          <UInput
-            v-model="state.name"
-            placeholder="Full name"
-            class="w-full"
-          />
+          <UInput v-model="state.name" placeholder="Full name" class="w-full" />
         </UFormField>
         <UFormField label="Email">
-          <UInput
-            v-model="state.email"
-            type="email"
-            placeholder="email@example.com"
-            class="w-full"
-          />
+          <UInput v-model="state.email" type="email" placeholder="email@example.com" class="w-full" />
         </UFormField>
         <UFormField label="Location">
-          <UInput
-            v-model="state.location"
-            placeholder="City, Country"
-            class="w-full"
-          />
+          <UInput v-model="state.location" placeholder="City, Country" class="w-full" />
         </UFormField>
         <UFormField label="Status">
-          <USelect
-            v-model="state.status"
-            :items="statusOptions"
-            class="w-full"
-          />
+          <USelect v-model="state.status" :items="statusOptions" class="w-full" />
         </UFormField>
       </div>
     </template>
     <template #footer>
       <div class="flex justify-end gap-2">
-        <UButton
-          color="neutral"
-          variant="ghost"
-          label="Cancel"
-          @click="isOpen = false"
-        />
-        <UButton
-          label="Add User"
-          @click="onSubmit"
-        />
+        <UButton color="neutral" variant="ghost" label="Cancel" @click="isOpen = false" />
+        <UButton label="Add User" @click="onSubmit" />
       </div>
     </template>
   </UModal>
@@ -55,6 +27,8 @@
 
 <script setup lang="ts">
 import type { UserStatus } from '@/types'
+
+defineOptions({ inheritAttrs: false })
 
 const isOpen = defineModel<boolean>('open')
 
