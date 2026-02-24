@@ -11,8 +11,8 @@
                 </p>
             </div>
             <div class="flex items-center gap-2">
-                <UButton icon="i-lucide-refresh-cw" color="neutral" variant="outline" :loading="loading"
-                    @click="fetchInitialData" title="Refresh roles" />
+                <UButton icon="i-lucide-refresh-cw" color="neutral" variant="outline" @click="fetchInitialData"
+                    title="Refresh roles" />
                 <UButton icon="i-lucide-plus" label="Add Role" color="primary" @click="isAddModalOpen = true" />
             </div>
         </div>
