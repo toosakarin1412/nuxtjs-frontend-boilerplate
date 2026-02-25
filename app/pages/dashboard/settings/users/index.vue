@@ -29,7 +29,7 @@
             class="border border-default rounded-xl overflow-hidden">
             <template #name-cell="{ row }">
                 <div class="flex items-center gap-3">
-                    <UAvatar :src="row.original.avatar?.src" :alt="row.original.name" size="sm" />
+                    <UAvatar :src="config.public.apiBaseUrl+'/'+row.original.avatar" :alt="row.original.name" size="sm" />
                     <div>
                         <p class="font-medium text-highlighted text-sm">
                             {{ row.original.name }}
@@ -92,6 +92,7 @@ definePageMeta({
 })
 
 const toast = useToast()
+const config = useRuntimeConfig()
 const { fetchUsers, createUser, deleteUser: apiDeleteUser } = useUserApi()
 
 const { pageTitle } = useDashboard()
@@ -103,7 +104,6 @@ const isAddUserOpen = ref(false)
 const isDeleteModalOpen = ref(false)
 const userToDelete = ref<string | null>(null)
 const deleteLoading = ref(false)
-const router = useRouter()
 
 const roleOptions = [
     { label: 'All', value: 'all' },

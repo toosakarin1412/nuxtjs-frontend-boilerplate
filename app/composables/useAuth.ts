@@ -36,24 +36,32 @@ export const useAuth = () => {
     }>('/auth/login', { email, password })
 
     if (data) {
+      setLoggedIn(data.access_token)
       // Fetch avatar URL from the dedicated endpoint after verifying login credentials
-      const avatarRes = await api.get<{ avatar: string | null }>(`/users/${data.user_id}/avatar`, {
-        headers: { Authorization: `Bearer ${data.access_token}` }
-      })
-      const avatarUrl = avatarRes.data?.avatar || null
-      
-      setLoggedIn(data.access_token, avatarUrl)
+      // We pass the token manually because it might not be fully applied in the global state immediately
+      await fetchAndUpdateUserAvatar(data.user_id, data.access_token)
     } else {
       throw new Error(message || 'Login failed')
     }
   }
 
-  const setLoggedIn = (jwt: string, avatarUrl: string | null) => {
+  const fetchAndUpdateUserAvatar = async (userIdStr?: string, customToken?: string) => {
+    // If no explicit ID is passed (e.g. from elsewhere in the app), fallback to current user
+    const targetUserId = userIdStr || getUserID()
+    if (!targetUserId) return
+
+    try {
+      const headers = customToken ? { Authorization: `Bearer ${customToken}` } : undefined
+      const avatarRes = await api.get<{ avatar: string | null }>(`/users/${targetUserId}/avatar`, { headers })
+      avatar.value = avatarRes.data?.avatar || null
+    } catch (e) {
+      console.error('Failed to update avatar', e)
+    }
+  }
+
+  const setLoggedIn = (jwt: string) => {
     // 1. Store the token
     token.value = jwt
-
-    // 2. Set user details
-    avatar.value = avatarUrl
   }
 
   const setLoggedOut = () => {
@@ -124,6 +132,7 @@ export const useAuth = () => {
     getUserName,
     getUserAvatar,
     getUserID,
-    hasPermission
+    hasPermission,
+    fetchAndUpdateUserAvatar
   }
 }

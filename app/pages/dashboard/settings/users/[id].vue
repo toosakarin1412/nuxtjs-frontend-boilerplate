@@ -289,6 +289,10 @@ const handleFileUpload = async (event: Event) => {
         await uploadAvatar(userId, file);
         toast.add({ title: 'Success', description: 'Profile photo updated successfully', color: 'success' });
         await fetchInitialData(); // Refresh to show new avatar
+        
+        // Refresh the global authenticated user avatar state if the user uploaded their own avatar
+        const auth = useAuth();
+        await auth.fetchAndUpdateUserAvatar(userId);
     } catch (e: any) {
         toast.add({ title: 'Error', description: e?.response?.data?.message || 'Failed to upload photo', color: 'error' });
     } finally {
