@@ -33,19 +33,19 @@ defineOptions({ inheritAttrs: false })
 const isOpen = defineModel<boolean>('open')
 
 const emit = defineEmits<{
-  add: [user: { name: string, email: string, password: string, role?: string }]
+  add: [user: { name: string, email: string, password: string, role?: number }]
 }>()
 
 const { fetchRoles } = useRoleApi()
 
-const roleOptions = ref<{ label: string, value: string }[]>([])
+const roleOptions = ref<{ label: string, value: number }[]>([])
 const loadingRoles = ref(false)
 
 onMounted(async () => {
   try {
     loadingRoles.value = true
     const response = await fetchRoles()
-    roleOptions.value = (response.data || []).map(r => ({ label: r.name, value: r.name }))
+    roleOptions.value = (response.data || []).map(r => ({ label: r.name, value: r.id }))
     if (roleOptions.value.length > 0) {
       state.value.role = roleOptions.value[0]?.value
     }
@@ -60,7 +60,7 @@ const state = ref({
   name: '',
   email: '',
   password: '',
-  role: undefined as string | undefined
+  role: undefined as number | undefined
 })
 
 function onSubmit() {
