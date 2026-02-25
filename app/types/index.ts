@@ -16,7 +16,7 @@ export interface User {
   email: string
   role: UserRoles | Partial<Role>
   phone?: string
-  avatar?: { src?: string, alt?: string }
+  avatar?: string
 }
 
 export interface Permission {

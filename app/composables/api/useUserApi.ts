@@ -26,10 +26,7 @@ export const useUserApi = () => {
     const uploadAvatar = async (id: number | string, file: File) => {
         const formData = new FormData();
         formData.append('file', file);
-        return await api.post<User>(`/users/${id}/avatar`, {
-            body: formData,
-            // Nitro/ohmyfetch will handle content-type automatically for FormData
-        })
+        return await api.post<User>(`/users/${id}/avatar`, formData)
     }
 
     return {

@@ -4,10 +4,17 @@
         <div class="flex items-center justify-between w-full">
             <div class="flex justify-between w-full">
                 <div class="flex items-center gap-4">
-                    <UButton icon="i-lucide-arrow-left" size="sm" color="neutral" variant="ghost"
+                    <UButton icon="i-lucide-arrow-left" size="xl" color="neutral" variant="ghost"
                         to="/dashboard/settings/users" title="Back to Users" />
                     <div class="flex items-center gap-3">
-                        <UAvatar v-if="userData" :src="userData.avatar?.src" :alt="userData.name" size="md" />
+                        <div class="relative group" v-if="userData">
+                            <UAvatar :src="config.public.apiBaseUrl+'/'+userData.avatar" :alt="userData.name" size="xl" />
+                            <label class="absolute inset-0 bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer rounded-full" title="Upload Photo">
+                                <UIcon v-if="!isUploadingAvatar" name="i-lucide-camera" class="w-5 h-5" />
+                                <UIcon v-else name="i-lucide-loader-2" class="w-5 h-5 animate-spin" />
+                                <input type="file" accept="image/*" class="hidden" @change="handleFileUpload" :disabled="isUploadingAvatar" />
+                            </label>
+                        </div>
                         <div>
                             <div class="flex items-center gap-2">
                                 <h2 class="text-xl font-semibold text-highlighted">
@@ -147,13 +154,14 @@ import { useUserApi } from '~/composables/api/useUserApi'
 import { useRoleApi } from '~/composables/api/useRoleApi'
 
 const route = useRoute()
+const config = useRuntimeConfig()
 const userId = route.params.id as string
 
 const { pageTitle } = useDashboard()
 pageTitle.value = 'User Profile'
 
 const toast = useToast()
-const { fetchUserById, updateUser } = useUserApi()
+const { fetchUserById, updateUser, uploadAvatar } = useUserApi()
 const { fetchRole, fetchRoles } = useRoleApi()
 
 const userData = ref<User | null>(null)
@@ -266,4 +274,26 @@ const saveNewPassword = async (newPasswordValue: string) => {
 onMounted(() => {
     fetchInitialData()
 })
+
+const isUploadingAvatar = ref(false)
+
+const handleFileUpload = async (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    
+    const file = input.files[0];
+    if (!file) return;
+    
+    try {
+        isUploadingAvatar.value = true;
+        await uploadAvatar(userId, file);
+        toast.add({ title: 'Success', description: 'Profile photo updated successfully', color: 'success' });
+        await fetchInitialData(); // Refresh to show new avatar
+    } catch (e: any) {
+        toast.add({ title: 'Error', description: e?.response?.data?.message || 'Failed to upload photo', color: 'error' });
+    } finally {
+        isUploadingAvatar.value = false;
+        input.value = ''; // Reset input
+    }
+}
 </script>

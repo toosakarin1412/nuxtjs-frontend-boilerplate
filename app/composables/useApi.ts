@@ -21,23 +21,25 @@ export const useApi = () => {
   const config = useRuntimeConfig()
   const token = useState<string | null>('access_token')
 
-  // Generic fetch function
-  const fetchData = async <T>(
-    endpoint: string,
-    options?: FetchOptions
-  ): Promise<{ data: T | null, error: ApiError | null, message?: string, statusCode?: number }> => {
-    try {
-      const response = await $fetch<ApiResponse<T>>(
-        `${config.public.apiBaseUrl}${endpoint}`,
-        {
-          ...options,
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token.value ? { Authorization: `Bearer ${token.value}` } : {}),
-            ...options?.headers
+    // Generic fetch function
+    const fetchData = async <T>(
+      endpoint: string,
+      options?: FetchOptions
+    ): Promise<{ data: T | null, error: ApiError | null, message?: string, statusCode?: number }> => {
+      try {
+        const isFormData = options?.body instanceof FormData;
+  
+        const response = await $fetch<ApiResponse<T>>(
+          `${config.public.apiBaseUrl}${endpoint}`,
+          {
+            ...options,
+            headers: {
+              ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+              ...(token.value ? { Authorization: `Bearer ${token.value}` } : {}),
+              ...options?.headers
+            }
           }
-        }
-      )
+        )
       return {
         data: response.data,
         error: null,
@@ -96,10 +98,11 @@ export const useApi = () => {
     body?: any,
     options?: FetchOptions
   ) => {
+    const isFormData = body instanceof FormData;
     return fetchData<T>(endpoint, {
       ...options,
       method: 'POST' as const,
-      body: JSON.stringify(body)
+      body: isFormData ? body : (body ? JSON.stringify(body) : undefined)
     })
   }
 
@@ -109,10 +112,11 @@ export const useApi = () => {
     body?: any,
     options?: FetchOptions
   ) => {
+    const isFormData = body instanceof FormData;
     return fetchData<T>(endpoint, {
       ...options,
       method: 'PUT' as const,
-      body: JSON.stringify(body)
+      body: isFormData ? body : (body ? JSON.stringify(body) : undefined)
     })
   }
 
@@ -122,10 +126,11 @@ export const useApi = () => {
     body?: any,
     options?: FetchOptions
   ) => {
+    const isFormData = body instanceof FormData;
     return fetchData<T>(endpoint, {
       ...options,
       method: 'PATCH' as const,
-      body: JSON.stringify(body)
+      body: isFormData ? body : (body ? JSON.stringify(body) : undefined)
     })
   }
 

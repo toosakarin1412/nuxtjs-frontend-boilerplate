@@ -8,11 +8,12 @@ defineProps<{
 const auth = useAuth()
 
 const userName = computed(() => auth.getUserName() || 'Username')
+const userAvatarPath = computed(() => auth.getUserAvatar())
 
 const user = computed(() => ({
   name: userName.value,
   avatar: {
-    src: 'https://github.com/benjamincanac.png',
+    src: userAvatarPath.value || 'https://github.com/benjamincanac.png',
     alt: userName.value
   }
 }))

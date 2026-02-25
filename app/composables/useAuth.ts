@@ -8,11 +8,19 @@
 export const useAuth = () => {
   const cookieToken = useCookie<string | null>('access_token')
   const token = useState<string | null>('access_token', () => cookieToken.value)
-  const user = useState<{ user_id: string } | null>('user', () => null)
+  
+  const cookieAvatar = useCookie<string | null>('user_avatar')
+  const avatar = useState<string | null>('user_avatar', () => cookieAvatar.value)
+
   const router = useRouter()
+  const config = useRuntimeConfig()
 
   watch(token, (newValue) => {
     cookieToken.value = newValue
+  })
+
+  watch(avatar, (newValue) => {
+    cookieAvatar.value = newValue
   })
 
   // Derived state: Logged in status is true if a token exists
@@ -28,18 +36,24 @@ export const useAuth = () => {
     }>('/auth/login', { email, password })
 
     if (data) {
-      setLoggedIn(data.access_token, data.user_id)
+      // Fetch avatar URL from the dedicated endpoint after verifying login credentials
+      const avatarRes = await api.get<{ avatar: string | null }>(`/users/${data.user_id}/avatar`, {
+        headers: { Authorization: `Bearer ${data.access_token}` }
+      })
+      const avatarUrl = avatarRes.data?.avatar || null
+      
+      setLoggedIn(data.access_token, avatarUrl)
     } else {
       throw new Error(message || 'Login failed')
     }
   }
 
-  const setLoggedIn = (jwt: string, user_id: string) => {
+  const setLoggedIn = (jwt: string, avatarUrl: string | null) => {
     // 1. Store the token
     token.value = jwt
 
     // 2. Set user details
-    user.value = { user_id: user_id }
+    avatar.value = avatarUrl
   }
 
   const setLoggedOut = () => {
@@ -47,7 +61,7 @@ export const useAuth = () => {
     token.value = null
 
     // 2. Clear user data
-    user.value = null
+    avatar.value = null
 
     router.push('/login')
   }
@@ -93,6 +107,10 @@ export const useAuth = () => {
     return tokenPayload.value?.email || null
   }
 
+  const getUserAvatar = (): string | null => {
+    return config.public.apiBaseUrl+'/'+avatar.value || null
+  }
+
   const hasPermission = (permission: string): boolean => {
     return userPermissions.value.has(permission)
   }
@@ -104,6 +122,7 @@ export const useAuth = () => {
     setLoggedOut,
     getUserRole,
     getUserName,
+    getUserAvatar,
     getUserID,
     hasPermission
   }
