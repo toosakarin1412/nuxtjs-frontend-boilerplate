@@ -60,20 +60,47 @@ export const useApi = () => {
       }
 
       // 401 Unauthorized Interceptor
-      // If we get a 401, check if the token is actually invalid by pinging /auth/verify
-      if (errStatus === 401 && endpoint !== '/auth/login' && endpoint !== '/auth/verify') {
-        try {
-          // Attempt to verify token validity, but with a different fetch instance
-          // so we don't cause an infinite loop triggering this exact composable again
-          await $fetch(`${config.public.apiBaseUrl}/auth/verify`, {
-            headers: token.value ? { Authorization: `Bearer ${token.value}` } : {}
-          })
-          // If the verify succeeds but the original request failed, it might be a role/permission issue
-          // which is correctly handled as an error below.
-        } catch (verifyErr: any) {
-          // If verify fails (likely another 401), the token is entirely invalid or expired.
-          console.warn('Token verification failed after 401 error. Logging out.')
-          const auth = useAuth()
+      // If we get a 401, check if the token is actually invalid, and attempt a refresh
+      if (errStatus === 401 && endpoint !== '/auth/login' && endpoint !== '/auth/refresh') {
+        const auth = useAuth()
+        console.log('401 Unauthorized detected, attempting to refresh token...')
+        
+        // Attempt to refresh the token
+        const refreshSuccess = await auth.refreshToken()
+        
+        if (refreshSuccess) {
+          console.log('Token refreshed successfully, retrying original request...')
+          // Retry the original request with the *new* token
+          // We need to re-fetch the token because useAuth might have updated the cookie/state
+          const newToken = useState<string | null>('access_token').value
+          
+          try {
+            const isFormData = options?.body instanceof FormData;
+            const retryResponse = await $fetch<ApiResponse<T>>(
+              `${config.public.apiBaseUrl}${endpoint}`,
+              {
+                ...options,
+                headers: {
+                  ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+                  ...options?.headers,
+                  Authorization: `Bearer ${newToken}` // Override with new token
+                }
+              }
+            )
+            
+            return {
+              data: retryResponse.data,
+              error: null,
+              message: retryResponse.message,
+              statusCode: retryResponse.statusCode
+            }
+          } catch (retryErr: any) {
+             console.error('Retry failed after refresh:', retryErr)
+             // Retry also failed, likely another issue (e.g. 403 Forbidden on the retry)
+             // We'll let it fall through to return the error
+          }
+        } else {
+          console.warn('Token refresh failed. Logging out.')
           auth.setLoggedOut()
         }
       }

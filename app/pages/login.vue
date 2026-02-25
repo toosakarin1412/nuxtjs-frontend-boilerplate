@@ -11,6 +11,7 @@ const router = useRouter()
 const toast = useToast()
 
 const loading = ref(false)
+const showPassword = ref(false)
 
 const schema = z.object({
   email: z.string().min(1, 'Username is required'),
@@ -89,13 +90,23 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
             <UFieldGroup class="w-full">
               <UInput
                 v-model="state.password"
-                type="password"
+                :type="showPassword ? 'text' : 'password'"
                 placeholder="Enter your password"
                 autocomplete="current-password"
                 class="w-full"
                 color="neutral"
                 variant="outline"
-              />
+              >
+                <template #trailing>
+                  <UButton
+                    color="neutral"
+                    variant="link"
+                    :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                    @click="showPassword = !showPassword"
+                    :padded="false"
+                  />
+                </template>
+              </UInput>
             </UFieldGroup>
           </UFormField>
         </div>

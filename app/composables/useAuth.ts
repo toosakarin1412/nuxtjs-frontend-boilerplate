@@ -8,6 +8,9 @@
 export const useAuth = () => {
   const cookieToken = useCookie<string | null>('access_token')
   const token = useState<string | null>('access_token', () => cookieToken.value)
+
+  const cookieRefreshToken = useCookie<string | null>('refresh_token')
+  const refreshTokenState = useState<string | null>('refresh_token', () => cookieRefreshToken.value)
   
   const cookieAvatar = useCookie<string | null>('user_avatar')
   const avatar = useState<string | null>('user_avatar', () => cookieAvatar.value)
@@ -17,6 +20,10 @@ export const useAuth = () => {
 
   watch(token, (newValue) => {
     cookieToken.value = newValue
+  })
+
+  watch(refreshTokenState, (newValue) => {
+    cookieRefreshToken.value = newValue
   })
 
   watch(avatar, (newValue) => {
@@ -36,7 +43,7 @@ export const useAuth = () => {
     }>('/auth/login', { email, password })
 
     if (data) {
-      setLoggedIn(data.access_token)
+      setLoggedIn(data.access_token, data.refresh_token)
       // Fetch avatar URL from the dedicated endpoint after verifying login credentials
       // We pass the token manually because it might not be fully applied in the global state immediately
       await fetchAndUpdateUserAvatar(data.user_id, data.access_token)
@@ -59,14 +66,18 @@ export const useAuth = () => {
     }
   }
 
-  const setLoggedIn = (jwt: string) => {
+  const setLoggedIn = (jwt: string, refreshJwt?: string) => {
     // 1. Store the token
     token.value = jwt
+    if (refreshJwt) {
+      refreshTokenState.value = refreshJwt
+    }
   }
 
   const setLoggedOut = () => {
-    // 1. Clear the token
+    // 1. Clear the tokens
     token.value = null
+    refreshTokenState.value = null
 
     // 2. Clear user data
     avatar.value = null
@@ -123,6 +134,27 @@ export const useAuth = () => {
     return userPermissions.value.has(permission)
   }
 
+  const refreshToken = async (): Promise<boolean> => {
+    if (!refreshTokenState.value) return false
+
+    try {
+      const { data } = await api.post<{
+        access_token: string
+        refresh_token: string
+      }>('/auth/refresh', { refresh: refreshTokenState.value })
+
+      if (data) {
+        setLoggedIn(data.access_token, data.refresh_token)
+        return true
+      }
+      return false
+    } catch (e) {
+      console.error('Refresh token failed:', e)
+      setLoggedOut()
+      return false
+    }
+  }
+
   return {
     isLoggedIn, // Derived computed property
     token, // The raw JWT
@@ -133,6 +165,7 @@ export const useAuth = () => {
     getUserAvatar,
     getUserID,
     hasPermission,
-    fetchAndUpdateUserAvatar
+    fetchAndUpdateUserAvatar,
+    refreshToken
   }
 }
