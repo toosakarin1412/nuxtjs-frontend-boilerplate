@@ -14,6 +14,29 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
     open.value = false
   }
 }, {
+  label: 'Activity Logs',
+  to: '/dashboard/settings',
+  icon: 'i-lucide-activity',
+  defaultOpen: true,
+  type: 'trigger',
+  children: [{
+    label: 'Mail Logs',
+    to: '/dashboard/activity/mail',
+    exact: true,
+    icon: 'i-lucide-mail',
+    onSelect: () => {
+      open.value = false
+    }
+  }, {
+    label: 'Audit Logs',
+    to: '/dashboard/activity/audit',
+    exact: true,
+    icon: 'i-lucide-history',
+    onSelect: () => {
+      open.value = false
+    }
+  }]
+}, {
   label: 'Settings',
   to: '/dashboard/settings',
   icon: 'i-lucide-settings',

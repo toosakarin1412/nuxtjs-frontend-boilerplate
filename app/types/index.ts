@@ -44,3 +44,28 @@ export interface CreateUserDto {
 
 export type UpdateUserDto = Partial<CreateUserDto>
 
+export type MailQueueStatus = 'pending' | 'processing' | 'sent' | 'failed'
+
+export interface MailStatus {
+  id: string
+  recipient: string
+  subject: string
+  template_id: string
+  payload: any
+  status: MailQueueStatus
+  attempts: number
+  priority: number
+  available_at: string
+  created_at: string
+  updated_at: string
+}
+
+export interface PaginatedResponse<T> {
+  data: T[]
+  meta: {
+    total: number
+    page: number
+    limit: number
+    totalPages: number
+  }
+}
