@@ -122,7 +122,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 
           <div class="text-sm">
             <a
-              href="#"
+              href="/forgot-password"
               class="font-medium text-primary-600 hover:text-primary-500"
             >
               Forgot your password?
