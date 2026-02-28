@@ -25,8 +25,8 @@ const state = reactive({
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   loading.value = true
   try {
-    const { data, error, message } = await api.post<{ success: boolean; message: string }>('/auth/forgot-password', { email: event.data.email })
-    
+    const { data, error, message } = await api.post<{ success: boolean; message: string }>('/auth/password-reset-request', { email: event.data.email })
+
     if (error) {
       toast.add({
         title: 'Error',
@@ -38,7 +38,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 
     toast.add({
       title: 'Success',
-      description: data?.message || 'If an account with that email exists, we have sent a password reset link.',
+      description: data?.message || 'A password reset link has been sent to your email address.',
       color: 'primary'
     })
     router.push('/login')
@@ -68,46 +68,23 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         </div>
       </template>
 
-      <UForm
-        :schema="schema"
-        :state="state"
-        class="space-y-6"
-        @submit="onSubmit"
-      >
+      <UForm :schema="schema" :state="state" class="space-y-6" @submit="onSubmit">
         <div class="flex flex-col gap-4">
-          <UFormField
-            label="Email Address"
-            name="email"
-          >
+          <UFormField label="Email Address" name="email">
             <UFieldGroup class="w-full">
-              <UInput
-                v-model="state.email"
-                type="email"
-                placeholder="Enter your email"
-                autocomplete="email"
-                class="w-full"
-                color="neutral"
-                variant="outline"
-              />
+              <UInput v-model="state.email" type="email" placeholder="Enter your email" autocomplete="email"
+                class="w-full" color="neutral" variant="outline" />
             </UFieldGroup>
           </UFormField>
         </div>
 
         <div class="flex items-center justify-end text-sm">
-          <NuxtLink
-            to="/login"
-            class="font-medium text-primary-600 hover:text-primary-500"
-          >
+          <NuxtLink to="/login" class="font-medium text-primary-600 hover:text-primary-500">
             Back to login
           </NuxtLink>
         </div>
 
-        <UButton
-          type="submit"
-          color="primary"
-          block
-          :loading="loading"
-        >
+        <UButton type="submit" color="primary" block :loading="loading">
           Send Reset Link
         </UButton>
       </UForm>
