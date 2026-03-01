@@ -1,5 +1,5 @@
 <template>
-    <div class="p-6 space-y-4">
+    <div class="px-6 space-y-4">
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
